@@ -1,11 +1,10 @@
 import BookEvent from "@/components/BookEvent";
 import EventCard from "@/components/EventCard";
 import { getSimilarEventsBySlug } from "@/lib/actions/event.action";
+import { getEventBySlug } from "@/lib/data/event.data";
 import { cacheLife } from "next/cache";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
 const EventDetailItem = ({
   icon,
@@ -51,26 +50,24 @@ const EventDetailsPage = async ({
   "use cache";
   cacheLife("hours");
   const { slug } = await params;
-  const request = await fetch(`${BASE_URL}/api/events/${slug}`);
-  const {
-    event: {
-      _id: eventId,
-      slug: eventSlug,
-      description,
-      image,
-      overview,
-      date,
-      time,
-      location,
-      mode,
-      agenda,
-      audience,
-      tags,
-      organizer,
-    },
-  } = await request.json();
+  const event = await getEventBySlug(slug);
 
-  if (!description) return notFound();
+  if (!event) return notFound();
+  const {
+    id: eventId,
+    slug: eventSlug,
+    description,
+    image,
+    overview,
+    date,
+    time,
+    location,
+    mode,
+    agenda,
+    audience,
+    tags,
+    organizer,
+  } = event;
   const bookings = 10;
 
   const similarEvents = await getSimilarEventsBySlug(slug);
